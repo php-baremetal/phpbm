@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.0
+
+- Changed: phpbm reads the released SDKs: the default SDK index is
+  `https://github.com/php-baremetal/php-{name}-sdk/releases/latest/download/index.json` again, instead of the
+  previews of the esp32 SDK 2.0 (`releases/download/sdk-preview/index.json`). The esp32 SDK 2.0.0 is out; run
+  `phpbm sdk:update` in a project that still uses a preview. `PHPBM_SDK_INDEX` still replaces the pattern.
+- Changed: phpbm is no longer a preview: the README drops the preview warning.
+- Added: before a command runs, phpbm looks for a newer stable release on GitHub (at most once a day, cached in
+  `~/.phpbm/cache/update-check.json`) and asks: yes (update, then run the same command with the new version), no,
+  or skip that version. It never asks without a terminal (`-n`, a pipe, `CI` set), nor for `list`, `help`,
+  `completion`, `self-update` and `--version`.
+- Added: phpbm self-update, which updates now (the PHAR, checked against `SHA256SUMS`, or a `composer global`
+  install), and `--disable-check` / `--enable-check`, which write `"update-check"` in `~/.phpbm/config.json`.
+- Added: the `--no-update-check` option on every command and the `PHPBM_NO_UPDATE_CHECK` variable turn the check
+  off.
+
 ## 0.4.2
 
 - Added: phpbm init, phpbm board (after a change of board or features) and phpbm build write `.phpbm/ide/board.php` for the IDE: the board's pin names (`pins` of the board file, php-baremetal/spec 1.5) as constants of `final class Baremetal\Board\Pin` (empty when the board has none) and, with the SDK option `board-constants` set to `global`, as global constants too. The file is rewritten only when its content changes.

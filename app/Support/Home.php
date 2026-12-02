@@ -47,6 +47,18 @@ final readonly class Home
         return $this->root . '/cache';
     }
 
+    /** User settings, such as `"update-check": false`. */
+    public function config(): string
+    {
+        return $this->root . '/config.json';
+    }
+
+    /** When phpbm last looked for a newer release, the latest one it found and the one the user skipped. */
+    public function updateCheck(): string
+    {
+        return $this->cache() . '/update-check.json';
+    }
+
     public function boardPackages(): string
     {
         return $this->cache() . '/board-packages.json';

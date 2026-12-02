@@ -21,10 +21,9 @@ https://github.com/php-baremetal/php-{name}-sdk/releases/latest/download/index.j
 ```
 <!-- @endcode-block -->
 
-<!-- @callout variant="note" title="Until the esp32 SDK 2.0.0" -->
-The 2.0 SDK is not released yet. Until it is, phpbm reads the previews built from the SDK's `sdk` branch
-(`releases/download/sdk-preview/index.json`, versions `2.0.0-alpha.N`), which `esp32@^2.0` accepts. Once
-2.0.0 is out, run `phpbm sdk:update` in your projects.
+<!-- @callout variant="note" title="Projects made with a preview" -->
+phpbm 0.4.2 and older read the previews of the esp32 SDK 2.0 (`2.0.0-alpha.N`). A project whose `phpbm.lock`
+still pins a preview moves to the released SDK with `phpbm sdk:update`.
 <!-- @endcallout -->
 
 `{name}` is the SDK name (`esp32`). `PHPBM_SDK_INDEX` replaces the pattern; a local path or a `file://` URL

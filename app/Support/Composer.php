@@ -7,6 +7,7 @@ namespace App\Support;
 use App\PhpbmException;
 use PhpBaremetal\Spec\Sdk\Output;
 use PhpBaremetal\Spec\Sdk\Process;
+use PhpBaremetal\Spec\Sdk\ProcessResult;
 
 /** Runs Composer in a project folder. */
 final class Composer
@@ -36,13 +37,29 @@ final class Composer
      */
     public function run(string $dir, array $args, Output $out): void
     {
+        $this->execute($dir, $args, $out);
+    }
+
+    /**
+     * What Composer printed on stdout, for commands like `config vendor-dir`.
+     * @param list<string> $args
+     * @throws PhpbmException as run()
+     */
+    public function output(string $dir, array $args): string
+    {
+        return $this->execute($dir, $args, null)->output;
+    }
+
+    /** @param list<string> $args */
+    private function execute(string $dir, array $args, ?Output $out): ProcessResult
+    {
         if ($this->binary === null) {
             throw new PhpbmException(self::NOT_FOUND);
         }
 
         $result = $this->process->run([$this->binary, ...$args], $dir, [], $out);
         if ($result->successful()) {
-            return;
+            return $result;
         }
 
         $message = 'composer ' . implode(' ', $args) . " failed (exit {$result->exitCode})";

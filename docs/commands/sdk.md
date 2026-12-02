@@ -1,6 +1,6 @@
 ---
 eyebrow: 'phpbm · Commands'
-lede:    'Install, list, update, link and remove SDKs, install a toolchain, and clear the download cache.'
+lede:    'Install, list, update, link and remove SDKs, install a toolchain, clear the download cache, and update phpbm.'
 see_also:
   - { href: '../guide/sdks.md', meta: 'Guide' }
   - { href: '../guide/toolchains.md', meta: 'Guide' }
@@ -19,6 +19,7 @@ next: { label: 'Files and environment', href: '../reference/files-and-environmen
 | `sdk:remove` | no | Remove an installed version or a link. |
 | `toolchain:install` | yes | Install the toolchain of the project's SDK. |
 | `cache:clear` | no | Delete downloads and prepared source trees. |
+| `self-update` | no | Update phpbm to the latest release, or turn the update check off and on. |
 
 ## sdk:install
 
@@ -67,4 +68,46 @@ already there. See [Toolchains](../guide/toolchains.md).
 <!-- @method name="phpbm cache:clear" -->
 
 Deletes `~/.phpbm/cache`: the downloaded SDK and PHP archives and the patched source trees. Installed SDKs,
-toolchains and projects are kept; the next build downloads and prepares what it needs again.
+toolchains and projects are kept; the next build downloads and prepares what it needs again. It also forgets a
+version skipped at the update prompt.
+
+## self-update
+
+<!-- @method name="phpbm self-update [--disable-check] [--enable-check]" -->
+
+Asks GitHub for the latest stable release now and, when it is newer, installs it without asking. A PHAR replaces
+itself: phpbm downloads `phpbm.phar` and `SHA256SUMS` of the release, checks the sha256 and puts the new file in
+place of the old one, with the same permissions. When the PHAR's folder is not writable (for example
+`/usr/local/bin`), run `sudo phpbm self-update` or download the PHAR by hand. A global Composer install runs
+`composer global require php-baremetal/phpbm:^<major>.<minor>`. Any other install (a project dependency, a
+source checkout) is not updated: phpbm prints the command to run. When the update fails, phpbm prints the error
+and how to update by hand.
+
+<!-- @params heading="Options" -->
+<!-- @param name="--disable-check" type="flag" -->
+Stops the update check at every launch: writes `"update-check": false` in `~/.phpbm/config.json`. Does not update.
+<!-- @endparam -->
+<!-- @param name="--enable-check" type="flag" -->
+Turns the update check back on: writes `"update-check": true`. Does not update.
+<!-- @endparam -->
+<!-- @endparams -->
+
+### The update check
+
+Before a command runs, phpbm looks for a newer stable release (at most once a day; the answer is kept in
+`~/.phpbm/cache/update-check.json`). When there is one it asks:
+
+```
+phpbm 1.1.0 is available (you have 1.0.0). Update now?
+  [yes ] update, then run the command
+  [no  ] run the command now, ask again next time
+  [skip] skip 1.1.0, ask again for a newer version
+```
+
+`yes` (the default) updates as `self-update` does, then runs the same command again with the new version; if the
+update fails, the command runs with the current version. `no` runs the command and asks again next time. `skip`
+does not ask again until a newer version comes out. Offline the check is silent and tried again a day later.
+
+phpbm does not check when `PHPBM_NO_UPDATE_CHECK` is set (to anything but `0`), with `--no-update-check` (every
+command accepts it), after `phpbm self-update --disable-check`, without a terminal (`-n`, input from a pipe, `CI`
+set), for `list`, `help`, `completion`, `self-update` and `--version`, and when phpbm runs from sources.

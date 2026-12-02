@@ -49,3 +49,8 @@ it('lays out its directories', function () {
         ->and($home->downloads())->toBe('/h/cache/downloads')
         ->and($home->trees())->toBe('/h/cache/trees');
 });
+
+it('keeps the user settings and the update check under the home', function () {
+    $home = new Home('/h');
+    expect($home->config())->toBe('/h/config.json')->and($home->updateCheck())->toBe('/h/cache/update-check.json');
+});

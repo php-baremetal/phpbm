@@ -1,19 +1,5 @@
 # phpbm
 
-<p>
-  <img alt="Status: preview, not ready for use" src="https://img.shields.io/badge/status-preview%20%E2%80%94%20not%20ready%20for%20use-DC2626?style=flat-square">
-</p>
-
-> [!CAUTION]
-> **PREVIEW — NOT READY FOR USE.**
->
-> phpbm is a preview, together with the 2.0 ESP32 SDK it drives. It is not stable and not meant for real
-> projects: anything (the commands, the project format, the SDK and the package APIs) can still change
-> without notice, and a build can fail or misbehave on the board. Use it only to try things out and report
-> problems. If you need something that works today, stay on the 1.x firmware of
-> [`php-esp32-sdk`](https://github.com/php-baremetal/php-esp32-sdk/tree/v1.5.0) (tag `v1.5.0`) and its own
-> tooling.
-
 `php-baremetal/phpbm` is the command-line tool of php-baremetal: it builds, flashes and monitors PHP firmware for
 microcontrollers. It runs on your computer (Linux, macOS or Windows), never on the board. It knows nothing about a
 particular chip: everything platform-specific comes from an SDK, such as the ESP32 one
@@ -77,8 +63,8 @@ Then move `phpbm.phar` to a directory on your `PATH`, next to a `phpbm.bat` that
 @php "%~dp0phpbm.phar" %*
 ```
 
-To pin a version, replace `latest/download` with `download/v1.0.0`. To update, download the new PHAR over the
-old one.
+To pin a version, replace `latest/download` with `download/v1.0.0`. To update, run `phpbm self-update` (or
+download the new PHAR over the old one).
 
 ## Quick start
 
@@ -150,8 +136,13 @@ the common errors.
 | `sdk:link <name> <dir>` | Use a local SDK directory instead of a release (SDK development). |
 | `toolchain:install` | Install the toolchain of the project's SDK. |
 | `cache:clear` | Delete the downloaded archives and the prepared source trees. |
+| `self-update [--disable-check] [--enable-check]` | Update phpbm to the latest release, or turn the update check off and on. |
 
 `phpbm help <command>` shows every option.
+
+Before a command runs, phpbm looks for a newer release (at most once a day) and, when there is one, asks whether
+to update first (yes, no, or skip that version). It never asks without a terminal (`-n`, a pipe, `CI` set).
+`--no-update-check`, `PHPBM_NO_UPDATE_CHECK=1` or `phpbm self-update --disable-check` turn it off.
 
 ## `phpbm.lock`
 
@@ -168,8 +159,9 @@ project's own build files are in its `.phpbm/` directory, which `phpbm init` add
 | Variable | Meaning |
 | --- | --- |
 | `PHPBM_HOME` | Use this directory instead of `~/.phpbm`. |
-| `PHPBM_SDK_INDEX` | Where SDK release indexes are read from, with `{name}` for the SDK name. Default `https://github.com/php-baremetal/php-{name}-sdk/releases/download/sdk-preview/index.json` (the SDK previews, until the esp32 SDK 2.0.0 is released; then `https://github.com/php-baremetal/php-{name}-sdk/releases/latest/download/index.json`); a local path or a `file://` URL also works. |
+| `PHPBM_SDK_INDEX` | Where SDK release indexes are read from, with `{name}` for the SDK name. Default `https://github.com/php-baremetal/php-{name}-sdk/releases/latest/download/index.json`; a local path or a `file://` URL also works. |
 | `PHPBM_REPOSITORY` | The package registry `phpbm init` writes into new projects. Default `https://repository.php-baremetal.com`. |
+| `PHPBM_NO_UPDATE_CHECK` | Any value but `0`: do not look for a newer phpbm before each command. |
 
 ## License
 
