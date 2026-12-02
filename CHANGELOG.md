@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed: the first phpbm build of a project made by phpbm init failed with "`.phpbm/manifest.json` is older than composer.json". `composer require` writes the constraints it picked into composer.json after the install that writes the manifest. phpbm now compares composer.json with the content-hash in composer.lock, as Composer does, and only falls back to the file dates when there is no lock.
+
 ## 1.0.0
 
 - Changed: phpbm reads the released SDKs: the default SDK index is

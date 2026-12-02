@@ -55,3 +55,37 @@ it('prefers the conductor diagnosis when the manifest is missing', function () {
     $conductor = new App\Project\ConductorCheck(new PhpBaremetal\Spec\Testing\FakeProcess());
     expect(fn () => Project::load($dir, $conductor))->toThrow(PhpbmException::class, 'composer global require php-baremetal/conductor:^1.0');
 });
+
+it('accepts a composer.json rewritten after the install when the lock hash still matches', function () {
+    // `composer require <package>` writes the picked constraint into composer.json after the install.
+    $dir = Fixtures::project(Fixtures::tempDir());
+    file_put_contents($dir . '/composer.lock', json_encode(['content-hash' => Project::contentHash($dir . '/composer.json')]));
+    touch($dir . '/composer.lock', time() - 60);
+    touch($dir . '/composer.json', time() + 60);
+    expect(Project::load($dir)->dir)->toBe($dir);
+});
+
+it('refuses a composer.json whose content no longer matches the lock hash', function () {
+    $dir = Fixtures::project(Fixtures::tempDir());
+    file_put_contents($dir . '/composer.lock', json_encode(['content-hash' => 'stale']));
+    touch($dir . '/composer.lock', time() - 60);
+    expect(fn () => Project::load($dir))->toThrow(PhpbmException::class, '.phpbm/manifest.json is older than composer.json');
+});
+
+it('computes the content-hash as Composer does', function () {
+    $dir = Fixtures::tempDir();
+    file_put_contents($dir . '/composer.json', json_encode([
+        'name' => 'local/blink',
+        'description' => 'ignored',
+        'require' => ['php-baremetal/conductor' => '^1.0'],
+        'config' => ['platform' => ['php' => '8.6.0'], 'allow-plugins' => ['x/y' => true]],
+        'extra' => ['baremetal' => ['board' => 'b']],
+    ]));
+    $expected = md5(json_encode([
+        'config' => ['platform' => ['php' => '8.6.0']],
+        'extra' => ['baremetal' => ['board' => 'b']],
+        'name' => 'local/blink',
+        'require' => ['php-baremetal/conductor' => '^1.0'],
+    ]));
+    expect(Project::contentHash($dir . '/composer.json'))->toBe($expected);
+});
